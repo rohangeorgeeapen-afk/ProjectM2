@@ -189,6 +189,35 @@ function tasksByProject(pid) {
 function eventsByTask(tid) {
   return data.events.filter(e => e.taskId === tid).sort((a, b) => a.timestamp - b.timestamp);
 }
+
+// Blueprint icon paths from @blueprintjs/icons (Apache-2.0).
+// Source: https://github.com/palantir/blueprint/tree/develop/packages/icons
+const BP_ICON_PATHS = {
+  chevronDown: ["M12 5c-.28 0-.53.11-.71.29L8 8.59l-3.29-3.3a1.003 1.003 0 0 0-1.42 1.42l4 4c.18.18.43.29.71.29s.53-.11.71-.29l4-4A1.003 1.003 0 0 0 12 5"],
+  chevronRight: ["m10.71 7.29-4-4a1.003 1.003 0 0 0-1.42 1.42L8.59 8 5.3 11.29c-.19.18-.3.43-.3.71a1.003 1.003 0 0 0 1.71.71l4-4c.18-.18.29-.43.29-.71s-.11-.53-.29-.71"],
+  clipboard: ["M11 2c0-.55-.45-1-1-1h.22C9.88.4 9.24 0 8.5 0S7.12.4 6.78 1H7c-.55 0-1 .45-1 1v1h5zm2 0h-1v2H5V2H4c-.55 0-1 .45-1 1v12c0 .55.45 1 1 1h9c.55 0 1-.45 1-1V3c0-.55-.45-1-1-1"],
+  cross: ["m9.41 8 3.29-3.29c.19-.18.3-.43.3-.71a1.003 1.003 0 0 0-1.71-.71L8 6.59l-3.29-3.3a1.003 1.003 0 0 0-1.42 1.42L6.59 8 3.3 11.29c-.19.18-.3.43-.3.71a1.003 1.003 0 0 0 1.71.71L8 9.41l3.29 3.29c.18.19.43.3.71.3a1.003 1.003 0 0 0 .71-1.71z"],
+  folderOpen: ["M2.06 6.69c.14-.4.5-.69.94-.69h11V5c0-.55-.45-1-1-1H6.41l-1.7-1.71A1 1 0 0 0 4 2H1c-.55 0-1 .45-1 1v9.84l2.05-6.15zM16 8c0-.55-.45-1-1-1H4a.99.99 0 0 0-.94.69l-2 6c-.04.09-.06.2-.06.31 0 .55.45 1 1 1h11c.44 0 .81-.29.94-.69l2-6c.04-.09.06-.2.06-.31"],
+  history: ["M8 3c-.55 0-1 .45-1 1v4c0 .28.11.53.29.71l2 2a1.003 1.003 0 0 0 1.42-1.42L9 7.59V4c0-.55-.45-1-1-1m0-3a7.95 7.95 0 0 0-6 2.74V1c0-.55-.45-1-1-1S0 .45 0 1v4c0 .55.45 1 1 1h4c.55 0 1-.45 1-1s-.45-1-1-1H3.54C4.64 2.78 6.23 2 8 2c3.31 0 6 2.69 6 6 0 2.61-1.67 4.81-4 5.63v-.01c-.63.23-1.29.38-2 .38-3.31 0-6-2.69-6-6 0-.55-.45-1-1-1s-1 .45-1 1c0 4.42 3.58 8 8 8 .34 0 .67-.03 1-.07.02 0 .04-.01.06-.01C12.98 15.4 16 12.06 16 8c0-4.42-3.58-8-8-8"],
+  inbox: ["M13.91 2.6c-.16-.36-.51-.61-.92-.61h-10c-.41 0-.77.25-.92.61L-.01 7.45v5.54c0 .55.45 1 1 1h14c.55 0 1-.45 1-1V7.45zm-1.92 5.39c-.55 0-1 .45-1 1v1h-6v-1c0-.55-.45-1-1-1H1.94l1.71-4h8.68l1.71 4z"],
+  plus: ["M13 7H9V3c0-.55-.45-1-1-1s-1 .45-1 1v4H3c-.55 0-1 .45-1 1s.45 1 1 1h4v4c0 .55.45 1 1 1s1-.45 1-1V9h4c.55 0 1-.45 1-1s-.45-1-1-1"],
+  refresh: ["M8 3a5 5 0 0 0-5 5 1 1 0 0 1-2 0 7 7 0 0 1 7-7c1.72 0 3.62.416 5 1.567V2a1 1 0 1 1 2 0v3a1 1 0 0 1-1 1h-3a1 1 0 1 1 0-2h.586C10.702 3.334 9.417 3 8 3m0 10a5 5 0 0 0 5-5 1 1 0 1 1 2 0 7 7 0 0 1-7 7c-1.72 0-3.62-.416-5-1.568V14a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1h3a1 1 0 1 1 0 2h-.586c.884.666 2.169 1 3.586 1"],
+  team: ["M11.328 10.238c1.015.413 2.16.878 2.439 1.516.303.69.248 2.67.235 3.143L14 15H2s-.113-2.465.232-3.253c.28-.638 1.424-1.104 2.44-1.517.238-.097.47-.191.682-.284.985-.436 1-.722 1.02-1.067l.008-.127q0-.039.004-.079l.004-.078a3.35 3.35 0 0 1-.916-1.351l-.008-.008q0-.005-.003-.01l-.004-.012a3 3 0 0 1-.113-.368c-.262-.045-.412-.323-.472-.585-.053-.105-.173-.36-.15-.646.037-.382.195-.555.375-.623v-.06c0-.48.037-1.163.127-1.613.015-.128.045-.248.083-.375a2.8 2.8 0 0 1 .96-1.396C6.742 1.188 7.41 1 8.003 1s1.261.195 1.741.548a2.76 2.76 0 0 1 1.043 1.77c.083.451.128 1.142.128 1.614V5c.165.068.315.24.353.615a1.2 1.2 0 0 1-.15.653c-.053.255-.203.533-.458.586a3 3 0 0 1-.113.36c-.007.007-.015.037-.015.037-.202.533-.51.998-.893 1.336 0 .06 0 .12.008.173q.006.078.008.15c.011.335.021.618.99 1.043.212.093.444.187.683.285M4.5 7.521a1.6 1.6 0 0 1-.282-.308 2 2 0 0 1-.279-.593c-.304-.652-.29-1.486.153-2.074.023-.628.065-1.278.244-1.884a4 4 0 0 1 .177-.473A2.9 2.9 0 0 0 3.497 2c-.543 0-1.156.179-1.596.502a2.53 2.53 0 0 0-.956 1.624 9.5 9.5 0 0 0-.117 1.479v.062c-.152.062-.29.22-.323.564a1.1 1.1 0 0 0 .137.598c.048.234.186.489.42.537.027.11.062.227.103.33a3.1 3.1 0 0 0 .832 1.259q.002.084-.007.158-.006.072-.007.139c-.01.306-.02.565-.908.955C.281 10.556 0 11.046 0 12v3h1s-.16-2.356 0-3 .572-1.184 1.108-1.59c.61-.46 1.333-.753 2.04-1.039l.213-.087c.857-.35.7-.644.421-1.164a5 5 0 0 1-.282-.6m7 .001a1.6 1.6 0 0 0 .282-.308c.136-.193.224-.401.278-.593.305-.652.292-1.486-.152-2.074-.024-.628-.065-1.278-.244-1.884a4 4 0 0 0-.177-.473A2.9 2.9 0 0 1 12.503 2c.543 0 1.156.179 1.596.502a2.53 2.53 0 0 1 .956 1.624c.076.412.117 1.045.117 1.479v.062c.151.062.289.22.323.564a1.1 1.1 0 0 1-.137.598c-.048.234-.186.489-.42.537-.027.11-.062.227-.103.33a3.1 3.1 0 0 1-.832 1.259q-.002.084.006.158.006.072.008.139c.01.306.02.565.907.955C15.72 10.556 16 11.046 16 12v3h-1s.16-2.356 0-3-.572-1.184-1.108-1.59c-.61-.46-1.333-.753-2.04-1.039l-.213-.087c-.857-.35-.7-.644-.421-1.164a5 5 0 0 0 .283-.599"],
+  tickCircle: ["M8 16c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8m4-11c-.28 0-.53.11-.71.29L7 9.59l-2.29-2.3a1.003 1.003 0 0 0-1.42 1.42l3 3c.18.18.43.29.71.29s.53-.11.71-.29l5-5A1.003 1.003 0 0 0 12 5"],
+  time: ["M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8m0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6m1-6.41V4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .28.11.53.29.71l2 2a1.003 1.003 0 0 0 1.42-1.42z"],
+  tick: ["M14 3c-.28 0-.53.11-.71.29L6 10.59l-3.29-3.3a1.003 1.003 0 0 0-1.42 1.42l4 4c.18.18.43.29.71.29s.53-.11.71-.29l8-8A1.003 1.003 0 0 0 14 3"],
+};
+
+function bpIcon(name, size = 16, className = 'bp-icon') {
+  const paths = BP_ICON_PATHS[name];
+  if (!paths) return '';
+  return `
+    <svg class="${escapeHTML(className)}" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      ${paths.map(path => `<path d="${path}"></path>`).join('')}
+    </svg>
+  `;
+}
+
 function projectStatus(p) {
   if (p.status === 'requested' || p.status === 'rejected') return p.status;
   const ts = tasksByProject(p.id);
@@ -402,7 +431,7 @@ function renderHeader() {
         <button class="user-pill-btn" data-action="toggle-dropdown" data-dropdown="user">
           <span class="avatar">${escapeHTML(userInitials(me?.name))}</span>
           <span>${escapeHTML(me?.name || 'No user')}</span>
-          <svg class="caret" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>
+          ${bpIcon('chevronDown', 12, 'bp-icon caret')}
         </button>
         ${dropdownOpen ? renderUserDropdown() : ''}
       </div>
@@ -422,12 +451,12 @@ function renderUserDropdown() {
         <button class="dropdown-item" data-action="set-user" data-user-id="${u.id}">
           <span class="avatar avatar-sm">${escapeHTML(userInitials(u.name))}</span>
           <span>${escapeHTML(u.name)}</span>
-          ${u.id === meId ? '<svg class="check" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>' : ''}
+          ${u.id === meId ? bpIcon('tick', 14, 'bp-icon check') : ''}
         </button>
       `).join('')}
       <div class="divider"></div>
       <button class="dropdown-item" data-action="reset-data">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8a6 6 0 1 0 1.5-4M2 3v3h3"/></svg>
+        ${bpIcon('refresh', 14)}
         <span>Reset sample data</span>
       </button>
     </div>
@@ -445,11 +474,11 @@ function renderSidebar() {
 function renderAdminSidebar() {
   const view = data.settings.adminView;
   const items = [
-    ['requests', 'Pending Requests', data.projects.filter(p => p.status === 'requested').length],
-    ['projects', 'All Projects',     data.projects.length],
-    ['tasks',    'All Tasks',        data.tasks.length],
-    ['users',    'Users',            data.users.length],
-    ['log',      'Activity Log',     data.events.length],
+    ['requests', 'Pending Requests', data.projects.filter(p => p.status === 'requested').length, 'inbox'],
+    ['projects', 'All Projects',     data.projects.length, 'folderOpen'],
+    ['tasks',    'All Tasks',        data.tasks.length, 'clipboard'],
+    ['users',    'Users',            data.users.length, 'team'],
+    ['log',      'Activity Log',     data.events.length, 'history'],
   ];
   return sidebarTemplate('Admin', items, view, 'set-admin-view');
 }
@@ -459,10 +488,10 @@ function renderRequesterSidebar() {
   const me = getCurrentUser();
   const myProjects = data.projects.filter(p => p.requesterId === me?.id);
   const items = [
-    ['requested', 'Projects Requested', myProjects.filter(p => ['requested', 'rejected'].includes(projectStatus(p))).length],
-    ['approved',  'Projects Approved',  myProjects.filter(p => projectStatus(p) === 'approved').length],
-    ['ongoing',   'Ongoing Projects',   myProjects.filter(p => projectStatus(p) === 'ongoing').length],
-    ['completed', 'Completed',          myProjects.filter(p => projectStatus(p) === 'completed').length],
+    ['requested', 'Projects Requested', myProjects.filter(p => ['requested', 'rejected'].includes(projectStatus(p))).length, 'inbox'],
+    ['approved',  'Projects Approved',  myProjects.filter(p => projectStatus(p) === 'approved').length, 'tickCircle'],
+    ['ongoing',   'Ongoing Projects',   myProjects.filter(p => projectStatus(p) === 'ongoing').length, 'time'],
+    ['completed', 'Completed',          myProjects.filter(p => projectStatus(p) === 'completed').length, 'tickCircle'],
   ];
   return sidebarTemplate('Requester', items, view, 'set-req-view');
 }
@@ -472,8 +501,8 @@ function renderUserSidebar() {
   const me = getCurrentUser();
   const myTasks = data.tasks.filter(t => t.assigneeId === me?.id);
   const items = [
-    ['tasks',     'My Tasks',  myTasks.filter(t => t.status !== 'accepted').length],
-    ['completed', 'Completed', myTasks.filter(t => t.status === 'accepted').length],
+    ['tasks',     'My Tasks',  myTasks.filter(t => t.status !== 'accepted').length, 'clipboard'],
+    ['completed', 'Completed', myTasks.filter(t => t.status === 'accepted').length, 'tickCircle'],
   ];
   return sidebarTemplate('User', items, view, 'set-user-view');
 }
@@ -482,9 +511,12 @@ function sidebarTemplate(label, items, activeId, action) {
   return `
     <aside class="sidebar">
       <div class="sidebar-label">${label}</div>
-      ${items.map(([id, l, count]) => `
+      ${items.map(([id, l, count, icon]) => `
         <button class="nav-item ${activeId === id ? 'active' : ''}" data-action="${action}" data-view="${id}">
-          <span>${l}</span>
+          <span class="nav-label">
+            ${icon ? bpIcon(icon, 14, 'bp-icon nav-icon') : ''}
+            <span>${l}</span>
+          </span>
           <span class="nav-count">${count}</span>
         </button>
       `).join('')}
@@ -536,7 +568,7 @@ function renderRequesterMain() {
       </div>
       ${showNewBtn ? `
         <button class="btn btn-primary" data-action="open-modal" data-modal="new-project">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
+          ${bpIcon('plus', 14)}
           New project request
         </button>
       ` : ''}
@@ -585,7 +617,7 @@ function renderProjectExpandable(p, perspective) {
     <div class="proj-item ${isOpen ? 'expanded' : ''}">
       <button class="proj-head" data-action="toggle-expand" data-id="${p.id}">
         <div class="proj-head-left">
-          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+          ${bpIcon('chevronRight', 16, 'bp-icon chev')}
           <div class="proj-info">
             <div class="proj-title">${escapeHTML(p.title)}</div>
             <div class="proj-meta">Requested by ${escapeHTML(reqUser?.name || '—')} · ${total} task${total === 1 ? '' : 's'}</div>
@@ -604,7 +636,7 @@ function renderProjectExpandable(p, perspective) {
               <div class="text-sm muted">${total} task${total === 1 ? '' : 's'}</div>
               ${(status === 'approved' || status === 'ongoing') ? `
                 <button class="btn btn-secondary btn-sm" data-action="open-modal" data-modal="new-task" data-id="${p.id}">
-                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
+                  ${bpIcon('plus', 12)}
                   Add task
                 </button>` : ''}
             </div>
@@ -628,7 +660,7 @@ function renderTask(t, perspective) {
     <div class="task-row ${isOpen ? 'expanded' : ''}">
       <button class="task-head" data-action="toggle-expand" data-id="${t.id}">
         <div class="task-head-left">
-          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+          ${bpIcon('chevronRight', 16, 'bp-icon chev')}
           <div class="task-info">
             <div class="task-title">${escapeHTML(t.title)}</div>
             <div class="task-meta">Assigned to ${escapeHTML(assignee?.name || '—')} · ${relTime(t.createdAt)}</div>
@@ -691,7 +723,7 @@ function renderTaskActions(t, perspective) {
       return `
         <div class="task-actions">
           <button class="btn btn-success btn-sm" data-action="accept-task" data-id="${t.id}">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 8l3 3 7-7"/></svg>
+            ${bpIcon('tick', 12)}
             Accept
           </button>
           <button class="btn btn-secondary btn-sm" data-action="open-modal" data-modal="review" data-id="${t.id}">Mark for review</button>
@@ -767,7 +799,7 @@ function renderUserTask(t) {
     <div class="task-row ${isOpen ? 'expanded' : ''}">
       <button class="task-head" data-action="toggle-expand" data-id="${t.id}">
         <div class="task-head-left">
-          <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+          ${bpIcon('chevronRight', 16, 'bp-icon chev')}
           <div class="task-info">
             <div class="task-title">${escapeHTML(t.title)}</div>
             <div class="task-meta">${escapeHTML(project?.title || 'Unknown')} · assigned by ${escapeHTML(assigner?.name || '—')} · ${relTime(t.createdAt)}</div>
@@ -901,7 +933,7 @@ function renderAdminUsers() {
         <div class="page-subtitle">Manage requesters, team members, and admins.</div>
       </div>
       <button class="btn btn-primary" data-action="open-modal" data-modal="new-user">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
+        ${bpIcon('plus', 14)}
         Add user
       </button>
     </div>
@@ -1004,8 +1036,8 @@ function modalShell(title, subtitle, body) {
             <div class="modal-title">${escapeHTML(title)}</div>
             ${subtitle ? `<div class="modal-subtitle">${escapeHTML(subtitle)}</div>` : ''}
           </div>
-          <button class="btn-icon modal-close" data-action="close-modal" type="button">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg>
+          <button class="btn-icon modal-close" data-action="close-modal" type="button" aria-label="Close modal">
+            ${bpIcon('cross', 14)}
           </button>
         </div>
         ${body}
