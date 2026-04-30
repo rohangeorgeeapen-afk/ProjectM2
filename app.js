@@ -419,8 +419,7 @@ function renderHeader() {
   return `
     <header class="header">
       <div class="brand">
-        <div class="brand-mark">P</div>
-        <span>project manager</span>
+        <span class="brand-wordmark">Project Manager</span>
       </div>
       <div class="role-tabs">
         ${roles.map(r => `
