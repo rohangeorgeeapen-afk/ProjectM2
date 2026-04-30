@@ -39,6 +39,37 @@ ul, ol { list-style: none; }
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11100f;
+  --surface: #181716;
+  --surface-hover: #211f1d;
+  --surface-sunken: #24211f;
+  --border: #34302d;
+  --border-strong: #4a433f;
+  --text: #f4f1ed;
+  --text-muted: #b9b1aa;
+  --text-subtle: #766f68;
+  --accent: #f4f1ed;
+  --accent-text: #11100f;
+  --accent-hover: #ded9d2;
+  --success: #4ade80;
+  --success-bg: #123521;
+  --success-border: #1f6f3c;
+  --warning: #fbbf24;
+  --warning-bg: #3a2a0d;
+  --warning-border: #744d12;
+  --danger: #f87171;
+  --danger-bg: #3b1717;
+  --danger-border: #7f1d1d;
+  --info: #93c5fd;
+  --info-bg: #142843;
+  --info-border: #1d4f84;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+  --shadow: 0 8px 24px rgba(0,0,0,0.3);
+  --shadow-lg: 0 24px 70px rgba(0,0,0,0.5);
+}
+
 html, body { height: 100%; }
 
 body {
@@ -50,6 +81,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  transition: background .16s ease, color .16s ease;
 }
 
 button {
@@ -147,6 +179,32 @@ a { color: inherit; text-decoration: none; }
 .user-pill {
   position: relative;
 }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+  transition: background .12s, color .12s, transform .12s;
+}
+.theme-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.theme-toggle:active {
+  transform: translateY(0.5px);
+}
+
 .user-pill-btn {
   display: flex;
   align-items: center;
@@ -554,7 +612,7 @@ a { color: inherit; text-decoration: none; }
 .task-body {
   border-top: 1px solid var(--border);
   padding: 14px 16px 16px 38px;
-  background: #fbfbfa;
+  background: var(--surface-hover);
 }
 
 /* ======= Timeline (event tree) ======= */
@@ -657,11 +715,11 @@ a { color: inherit; text-decoration: none; }
   border-radius: 50%;
   background: currentColor;
 }
-.badge-assigned { background: var(--surface-sunken); color: #57534e; border-color: var(--border); }
+.badge-assigned { background: var(--surface-sunken); color: var(--text-muted); border-color: var(--border); }
 .badge-submitted { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
 .badge-in_review { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
 .badge-accepted { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
-.badge-requested { background: var(--surface-sunken); color: #57534e; border-color: var(--border); }
+.badge-requested { background: var(--surface-sunken); color: var(--text-muted); border-color: var(--border); }
 .badge-approved { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
 .badge-ongoing { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
 .badge-rejected { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
@@ -674,6 +732,22 @@ a { color: inherit; text-decoration: none; }
 .badge-admin { background: #f5f5f4; color: #44403c; }
 .badge-requester { background: #fef3c7; color: #92400e; border-color: #fde68a; }
 .badge-user { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+
+:root[data-theme="dark"] .badge-admin {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .badge-requester {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+:root[data-theme="dark"] .badge-user {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
 
 /* ======= Modal ======= */
 .modal-overlay {
@@ -841,7 +915,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 500;
   font-size: 11px;
   color: var(--text-muted);
-  background: #fafaf9;
+  background: var(--surface-sunken);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -896,5 +970,7 @@ a { color: inherit; text-decoration: none; }
   .main { padding: 20px 16px 40px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .header { padding: 0 12px; }
+  .header-actions { gap: 6px; }
+  .theme-toggle { width: 32px; height: 32px; }
   .role-tab { padding: 5px 10px; }
 }

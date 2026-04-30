@@ -63,6 +63,7 @@ function normalizeData(parsed) {
       reqView: reqViews.includes(settings.reqView) ? settings.reqView : 'ongoing',
       userView: userViews.includes(settings.userView) ? settings.userView : 'tasks',
       adminView: adminViews.includes(settings.adminView) ? settings.adminView : 'requests',
+      theme: ['light', 'dark'].includes(settings.theme) ? settings.theme : 'light',
       expanded: settings.expanded && typeof settings.expanded === 'object' && !Array.isArray(settings.expanded)
         ? settings.expanded
         : {},
@@ -155,6 +156,7 @@ function seedData() {
       reqView: 'ongoing',
       userView: 'tasks',
       adminView: 'requests',
+      theme: 'light',
       expanded: { [p1Id]: true },
     },
   };
@@ -165,6 +167,12 @@ let viewState = {
   openDropdown: null,
   modal: null,
 };
+
+function applyTheme() {
+  if (document.documentElement) {
+    document.documentElement.dataset.theme = data.settings.theme || 'light';
+  }
+}
 
 /* ===== Helpers ===== */
 function escapeHTML(s) {
@@ -200,8 +208,10 @@ const BP_ICON_PATHS = {
   folderOpen: ["M2.06 6.69c.14-.4.5-.69.94-.69h11V5c0-.55-.45-1-1-1H6.41l-1.7-1.71A1 1 0 0 0 4 2H1c-.55 0-1 .45-1 1v9.84l2.05-6.15zM16 8c0-.55-.45-1-1-1H4a.99.99 0 0 0-.94.69l-2 6c-.04.09-.06.2-.06.31 0 .55.45 1 1 1h11c.44 0 .81-.29.94-.69l2-6c.04-.09.06-.2.06-.31"],
   history: ["M8 3c-.55 0-1 .45-1 1v4c0 .28.11.53.29.71l2 2a1.003 1.003 0 0 0 1.42-1.42L9 7.59V4c0-.55-.45-1-1-1m0-3a7.95 7.95 0 0 0-6 2.74V1c0-.55-.45-1-1-1S0 .45 0 1v4c0 .55.45 1 1 1h4c.55 0 1-.45 1-1s-.45-1-1-1H3.54C4.64 2.78 6.23 2 8 2c3.31 0 6 2.69 6 6 0 2.61-1.67 4.81-4 5.63v-.01c-.63.23-1.29.38-2 .38-3.31 0-6-2.69-6-6 0-.55-.45-1-1-1s-1 .45-1 1c0 4.42 3.58 8 8 8 .34 0 .67-.03 1-.07.02 0 .04-.01.06-.01C12.98 15.4 16 12.06 16 8c0-4.42-3.58-8-8-8"],
   inbox: ["M13.91 2.6c-.16-.36-.51-.61-.92-.61h-10c-.41 0-.77.25-.92.61L-.01 7.45v5.54c0 .55.45 1 1 1h14c.55 0 1-.45 1-1V7.45zm-1.92 5.39c-.55 0-1 .45-1 1v1h-6v-1c0-.55-.45-1-1-1H1.94l1.71-4h8.68l1.71 4z"],
+  moon: ["M15 11.38A7.84 7.84 0 0 1 7.85 16C3.51 16 0 12.49 0 8.15 0 4.97 1.89 2.23 4.62 1c-.45.99-.7 2.08-.7 3.23a7.85 7.85 0 0 0 7.85 7.85c1.15 0 2.24-.25 3.23-.7"],
   plus: ["M13 7H9V3c0-.55-.45-1-1-1s-1 .45-1 1v4H3c-.55 0-1 .45-1 1s.45 1 1 1h4v4c0 .55.45 1 1 1s1-.45 1-1V9h4c.55 0 1-.45 1-1s-.45-1-1-1"],
   refresh: ["M8 3a5 5 0 0 0-5 5 1 1 0 0 1-2 0 7 7 0 0 1 7-7c1.72 0 3.62.416 5 1.567V2a1 1 0 1 1 2 0v3a1 1 0 0 1-1 1h-3a1 1 0 1 1 0-2h.586C10.702 3.334 9.417 3 8 3m0 10a5 5 0 0 0 5-5 1 1 0 1 1 2 0 7 7 0 0 1-7 7c-1.72 0-3.62-.416-5-1.568V14a1 1 0 1 1-2 0v-3a1 1 0 0 1 1-1h3a1 1 0 1 1 0 2h-.586c.884.666 2.169 1 3.586 1"],
+  sun: ["M4 8c0-.55-.45-1-1-1H1c-.55 0-1 .45-1 1s.45 1 1 1h2c.55 0 1-.45 1-1m4-4c.55 0 1-.45 1-1V1c0-.55-.45-1-1-1S7 .45 7 1v2c0 .55.45 1 1 1M3.79 5.21a1.003 1.003 0 0 0 1.42-1.42l-1.5-1.5a1.003 1.003 0 0 0-1.42 1.42zm.71 5.29c-.28 0-.53.11-.71.29l-1.5 1.5a1.003 1.003 0 0 0 1.42 1.42l1.5-1.5a1.003 1.003 0 0 0-.71-1.71m7-5c.28 0 .53-.11.71-.29l1.5-1.5a1.003 1.003 0 0 0-1.42-1.42l-1.5 1.5a1.003 1.003 0 0 0 .71 1.71m.71 5.29a1.003 1.003 0 0 0-1.42 1.42l1.5 1.5a1.003 1.003 0 0 0 1.42-1.42zM15 7h-2c-.55 0-1 .45-1 1s.45 1 1 1h2c.55 0 1-.45 1-1s-.45-1-1-1M8 5C6.34 5 5 6.34 5 8s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3m0 4c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1m0 3c-.55 0-1 .45-1 1v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1"],
   team: ["M11.328 10.238c1.015.413 2.16.878 2.439 1.516.303.69.248 2.67.235 3.143L14 15H2s-.113-2.465.232-3.253c.28-.638 1.424-1.104 2.44-1.517.238-.097.47-.191.682-.284.985-.436 1-.722 1.02-1.067l.008-.127q0-.039.004-.079l.004-.078a3.35 3.35 0 0 1-.916-1.351l-.008-.008q0-.005-.003-.01l-.004-.012a3 3 0 0 1-.113-.368c-.262-.045-.412-.323-.472-.585-.053-.105-.173-.36-.15-.646.037-.382.195-.555.375-.623v-.06c0-.48.037-1.163.127-1.613.015-.128.045-.248.083-.375a2.8 2.8 0 0 1 .96-1.396C6.742 1.188 7.41 1 8.003 1s1.261.195 1.741.548a2.76 2.76 0 0 1 1.043 1.77c.083.451.128 1.142.128 1.614V5c.165.068.315.24.353.615a1.2 1.2 0 0 1-.15.653c-.053.255-.203.533-.458.586a3 3 0 0 1-.113.36c-.007.007-.015.037-.015.037-.202.533-.51.998-.893 1.336 0 .06 0 .12.008.173q.006.078.008.15c.011.335.021.618.99 1.043.212.093.444.187.683.285M4.5 7.521a1.6 1.6 0 0 1-.282-.308 2 2 0 0 1-.279-.593c-.304-.652-.29-1.486.153-2.074.023-.628.065-1.278.244-1.884a4 4 0 0 1 .177-.473A2.9 2.9 0 0 0 3.497 2c-.543 0-1.156.179-1.596.502a2.53 2.53 0 0 0-.956 1.624 9.5 9.5 0 0 0-.117 1.479v.062c-.152.062-.29.22-.323.564a1.1 1.1 0 0 0 .137.598c.048.234.186.489.42.537.027.11.062.227.103.33a3.1 3.1 0 0 0 .832 1.259q.002.084-.007.158-.006.072-.007.139c-.01.306-.02.565-.908.955C.281 10.556 0 11.046 0 12v3h1s-.16-2.356 0-3 .572-1.184 1.108-1.59c.61-.46 1.333-.753 2.04-1.039l.213-.087c.857-.35.7-.644.421-1.164a5 5 0 0 1-.282-.6m7 .001a1.6 1.6 0 0 0 .282-.308c.136-.193.224-.401.278-.593.305-.652.292-1.486-.152-2.074-.024-.628-.065-1.278-.244-1.884a4 4 0 0 0-.177-.473A2.9 2.9 0 0 1 12.503 2c.543 0 1.156.179 1.596.502a2.53 2.53 0 0 1 .956 1.624c.076.412.117 1.045.117 1.479v.062c.151.062.289.22.323.564a1.1 1.1 0 0 1-.137.598c-.048.234-.186.489-.42.537-.027.11-.062.227-.103.33a3.1 3.1 0 0 1-.832 1.259q-.002.084.006.158.006.072.008.139c.01.306.02.565.907.955C15.72 10.556 16 11.046 16 12v3h-1s.16-2.356 0-3-.572-1.184-1.108-1.59c-.61-.46-1.333-.753-2.04-1.039l-.213-.087c-.857-.35-.7-.644-.421-1.164a5 5 0 0 0 .283-.599"],
   tickCircle: ["M8 16c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8m4-11c-.28 0-.53.11-.71.29L7 9.59l-2.29-2.3a1.003 1.003 0 0 0-1.42 1.42l3 3c.18.18.43.29.71.29s.53-.11.71-.29l5-5A1.003 1.003 0 0 0 12 5"],
   time: ["M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8m0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6m1-6.41V4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .28.11.53.29.71l2 2a1.003 1.003 0 0 0 1.42-1.42z"],
@@ -262,6 +272,11 @@ function setActiveUser(userId) {
   if (!u) return;
   data.settings.currentRole = u.role;
   data.settings.currentUserByRole[u.role] = userId;
+  saveData(); render();
+}
+
+function toggleTheme() {
+  data.settings.theme = data.settings.theme === 'dark' ? 'light' : 'dark';
   saveData(); render();
 }
 
@@ -392,6 +407,7 @@ function actResetData() {
  * Rendering
  * ============================================================ */
 function render() {
+  applyTheme();
   document.getElementById('app').innerHTML = renderShell();
   document.getElementById('modal-root').innerHTML = renderModal();
 }
@@ -415,6 +431,8 @@ function renderHeader() {
   const roles = ['admin', 'user', 'requester'];
   const labels = { admin: 'Admin', user: 'User', requester: 'Requester' };
   const dropdownOpen = viewState.openDropdown === 'user';
+  const isDark = data.settings.theme === 'dark';
+  const nextTheme = isDark ? 'light' : 'dark';
 
   return `
     <header class="header">
@@ -426,13 +444,18 @@ function renderHeader() {
           <button class="role-tab ${r === role ? 'active' : ''}" data-action="set-role" data-role="${r}">${labels[r]}</button>
         `).join('')}
       </div>
-      <div class="user-pill">
-        <button class="user-pill-btn" data-action="toggle-dropdown" data-dropdown="user">
-          <span class="avatar">${escapeHTML(userInitials(me?.name))}</span>
-          <span>${escapeHTML(me?.name || 'No user')}</span>
-          ${bpIcon('chevronDown', 12, 'bp-icon caret')}
+      <div class="header-actions">
+        <button class="theme-toggle" data-action="toggle-theme" type="button" aria-label="Switch to ${nextTheme} mode" aria-pressed="${isDark}" title="Switch to ${nextTheme} mode">
+          ${bpIcon(isDark ? 'sun' : 'moon', 15)}
         </button>
-        ${dropdownOpen ? renderUserDropdown() : ''}
+        <div class="user-pill">
+          <button class="user-pill-btn" data-action="toggle-dropdown" data-dropdown="user">
+            <span class="avatar">${escapeHTML(userInitials(me?.name))}</span>
+            <span>${escapeHTML(me?.name || 'No user')}</span>
+            ${bpIcon('chevronDown', 12, 'bp-icon caret')}
+          </button>
+          ${dropdownOpen ? renderUserDropdown() : ''}
+        </div>
       </div>
     </header>
   `;
@@ -1207,6 +1230,10 @@ document.addEventListener('click', e => {
     case 'set-user':
       viewState.openDropdown = null;
       setActiveUser(t.dataset.userId); break;
+
+    case 'toggle-theme':
+      viewState.openDropdown = null;
+      toggleTheme(); break;
 
     case 'reset-data':
       viewState.openDropdown = null;
